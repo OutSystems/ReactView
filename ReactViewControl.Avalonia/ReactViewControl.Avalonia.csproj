@@ -11,11 +11,6 @@
     <Configurations>Debug;Release;ReleaseAvalonia;ReleaseWPF</Configurations>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <!-- the shared sources have a few differences between the native web view and the cef based one -->
-    <DefineConstants>$(DefineConstants);NATIVE_WEBVIEW</DefineConstants>
-  </PropertyGroup>
-
   <PropertyGroup Condition="'$(Configuration)' == 'ReleaseAvalonia'">
     <Optimize>true</Optimize>
   </PropertyGroup>

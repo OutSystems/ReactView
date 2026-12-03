@@ -19,9 +19,17 @@ See the [Sample.Avalonia](Sample.Avalonia) project for an example of a Task List
 
 ## Web view engine
 
-The Avalonia version of ReactView renders using the **native web view of the operating system** (WKWebView on macOS) instead of a bundled Chromium.
-The web view lives in the [WebView](https://github.com/OutSystems/WebView) repository (`WebViewControl-Avalonia` package, see its `docs/NativeWebView.md`).
-The WPF version still uses a bundled Chromium (through the `WebViewControl-WPF` package).
+ReactView renders using the **native web view of the operating system** instead of a bundled Chromium (CefGlue is no longer used):
+
+| OS | Web view | Avalonia | WPF |
+|----|----------|----------|-----|
+| macOS | WKWebView | ✔️ | - |
+| Windows | WebView2 | ✔️ | ✔️ |
+
+✔️ Supported and verified | - Not applicable
+
+Windows requires the Evergreen [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2) (preinstalled on Windows 11).
+The web view lives in the [WebView](https://github.com/OutSystems/WebView) repository (`WebViewControl-Avalonia` and `WebViewControl-WPF` packages, which share the same WebView2 backend), see its README and `docs/NativeWebView.md`.
 
 ## Releases
 Stable binaries are released on NuGet, and contain everything you need to start creating ReactView based apps.
@@ -50,11 +58,11 @@ For now we are using the following node versions:
 ## Versioning
 The versioning system works as follows:
 
-`<major>.<cef_version>.<patch>`
+`<major>.<minor>.<patch>`
 
 Whenever you fix a bug, please increase the patch version. \
 Whenever you bring a new feature, please increase the major version. \
-Use the minor version for the current cef version (only applies to the WPF version, the Avalonia version does not bundle cef).
+Use the minor version for backwards compatible changes.
 
 
 # TODO
