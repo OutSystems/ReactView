@@ -45,6 +45,10 @@ namespace Tests {
                     });
                     Dispatcher.UIThread.MainLoop(CancellationToken.None);
                 });
+                if (OperatingSystem.IsWindows()) {
+                    // WebView2 requires the thread that creates the web views to be a single threaded apartment
+                    uiThread.SetApartmentState(ApartmentState.STA);
+                }
                 uiThread.IsBackground = true;
                 uiThread.Name = "UI Thread";
                 uiThread.Start();
