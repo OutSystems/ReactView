@@ -30,6 +30,18 @@ namespace Tests {
                 return Task.CompletedTask;
             }
 
+            if (Program.AvaloniaRunsInMainThread) {
+                // started by Program.Main, in the main thread (macOS)
+                initialized = true;
+                return Task.CompletedTask;
+            }
+
+            if (OperatingSystem.IsMacOS()) {
+                // the NSApplication can only run in the main thread of the process, which the test host does not give: the tests are skipped
+                // one by one in SetUp (a fixture that is skipped in its one time setup makes the test adapter fail on the dates of its tests)
+                return Task.CompletedTask;
+            }
+
             lock (initLock) {
                 if (initialized) {
                     return Task.CompletedTask;
@@ -58,6 +70,10 @@ namespace Tests {
 
         [OneTimeTearDown]
         protected async Task OneTimeTearDown() {
+            if (RunsOutsideMainThreadOnMac) {
+                return;
+            }
+
             await Run(() => {
                 if (view != null) {
                     view.Dispose();
@@ -66,8 +82,14 @@ namespace Tests {
             });
         }
 
+        private static bool RunsOutsideMainThreadOnMac => OperatingSystem.IsMacOS() && !Program.AvaloniaRunsInMainThread;
+
         [SetUp]
         protected async Task SetUp() {
+            if (RunsOutsideMainThreadOnMac) {
+                Assert.Ignore("On macOS the tests that use a web view run with: dotnet run --project Tests.ReactView (Avalonia has to run in the main thread)");
+            }
+
             CurrentTestName = TestContext.CurrentContext.Test.Name; // we cannot access TestContext properly in asynchronous mode
 
             await Run(async () => {
@@ -102,6 +124,10 @@ namespace Tests {
 
         [TearDown]
         protected async Task TearDown() {
+            if (RunsOutsideMainThreadOnMac) {
+                return; // skipped in SetUp
+            }
+
             if (Debugger.IsAttached && TestContext.CurrentContext.Result.FailCount > 0) {
                 if (ShowDebugConsole()) {
                     await new TaskCompletionSource<bool>().Task;
