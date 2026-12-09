@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using WebViewControl;
-using Xilium.CefGlue;
 
 namespace ReactViewControl {
 
@@ -69,7 +68,6 @@ namespace ReactViewControl {
             WebView.LoadFailed += OnWebViewLoadFailed;
             WebView.FilesDragging += fileNames => FilesDragging?.Invoke(fileNames);
             WebView.TextDragging += textContent => TextDragging?.Invoke(textContent);
-            WebView.KeyPressed += OnWebViewKeyPressed;
 
             ExtraInitialize();
 
@@ -467,15 +465,6 @@ namespace ReactViewControl {
             throw new Exception($"Failed to load view (error: {errorCode})");
         }
 
-        /// <summary>
-        /// Handles webview keypresses.
-        /// </summary>
-        /// <param name="keyEvent"></param>
-        /// <param name="handled"></param>
-        private void OnWebViewKeyPressed(CefKeyEvent keyEvent, out bool handled) {
-            handled = isInputDisabled;
-        }
-
         private CustomResourceRequestedEventHandler[] GetCustomResourceHandlers(FrameInfo frame) {
             var globalHandlers = CustomResourceRequested?.GetInvocationList().Cast<CustomResourceRequestedEventHandler>() ?? Enumerable.Empty<CustomResourceRequestedEventHandler>();
             var frameHandlers = frame.CustomResourceRequestedHandler?.GetInvocationList().Cast<CustomResourceRequestedEventHandler>() ?? Enumerable.Empty<CustomResourceRequestedEventHandler>();
@@ -584,6 +573,8 @@ namespace ReactViewControl {
                     return;
                 }
                 isInputDisabled = disable;
+                // the key events are discarded inside the page
+                WebView.IsKeyboardInputDisabled = disable;
                 var frame = GetOrCreateFrame(FrameInfo.MainViewFrameName);
                 if (frame.LoadStatus >= LoadStatus.ComponentLoading) {
                     if (disable) {
