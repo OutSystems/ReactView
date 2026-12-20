@@ -17,6 +17,49 @@ See the [Sample.Avalonia](Sample.Avalonia) project for an example of a Task List
 2) Follow [these](ViewGenerator/readme.txt "Instructions") intructions 
 3) For more details check the Sample project.
 
+## Web view engine
+
+ReactView renders using the **native web view of the operating system** instead of a bundled Chromium (CefGlue is no longer used):
+
+| OS | Web view | Avalonia | WPF |
+|----|----------|----------|-----|
+| macOS | WKWebView | ✔️ | - |
+| Windows | WebView2 | ✔️ | ✔️ |
+
+✔️ Supported and verified | - Not applicable
+
+Windows requires the Evergreen [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2) (preinstalled on Windows 11).
+The web view lives in the [WebView](https://github.com/OutSystems/WebView) repository (`WebViewControl-Avalonia` and `WebViewControl-WPF` packages, which share the same WebView2 backend), see its README and `docs/NativeWebView.md`.
+
+## Running the tests
+
+The tests are in [Tests.ReactView](Tests.ReactView) (NUnit). They create real web views, so they need a window and a web view runtime.
+
+**Windows**
+
+- Needs the Evergreen [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2). Build agents that do not have it can run [install-webview2-runtime.ps1](Tests.ReactView/scripts/install-webview2-runtime.ps1) in a step before the tests: it downloads a pinned Fixed Version runtime and sets `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`.
+- Run them with `dotnet test` or from the IDE test runner:
+
+```
+dotnet test Tests.ReactView/Tests.ReactView.csproj
+```
+
+**macOS**
+
+- Avalonia has to run in the main thread of the process, which the test host of `dotnet test` (and of the IDE test runners) does not give. There the tests are skipped with a message. Run them with `dotnet run` instead, which starts Avalonia in the main thread and runs the tests in another one:
+
+```
+dotnet run --project Tests.ReactView
+```
+
+- Use `-p:Platform=ARM64` on Apple silicon. Arguments of NUnitLite go after `--`, for example to run one fixture:
+
+```
+dotnet run --project Tests.ReactView -p:Platform=ARM64 -- --where "class == Tests.ReactView.CommonTests"
+```
+
+- In Rider use a *.NET Project* run configuration for `Tests.ReactView`, not the unit test runner.
+
 ## Releases
 Stable binaries are released on NuGet, and contain everything you need to start creating ReactView based apps.
 - [![ReactViewControl-Avalonia](https://img.shields.io/nuget/v/ReactViewControl-Avalonia.svg?style=flat&label=ReactView-Avalonia)](https://www.nuget.org/packages/ReactViewControl-Avalonia/)
@@ -44,11 +87,11 @@ For now we are using the following node versions:
 ## Versioning
 The versioning system works as follows:
 
-`<major>.<cef_version>.<patch>`
+`<major>.<minor>.<patch>`
 
 Whenever you fix a bug, please increase the patch version. \
 Whenever you bring a new feature, please increase the major version. \
-Use the minor version for the current cef version.
+Use the minor version for backwards compatible changes.
 
 
 # TODO

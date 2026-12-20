@@ -19,7 +19,8 @@ namespace ReactViewControl {
             if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime) {
                 return lifetime.Windows.FirstOrDefault(w => w.Screens?.All.Count > 0)?.Screens.All.ToArray();
             }
-            return Host?.FindLogicalAncestorOfType<WindowBase>().Screens?.All;
+            // the view may not be attached to a window yet (preload), in that case there are no screens to size the browser from
+            return Host?.FindLogicalAncestorOfType<WindowBase>()?.Screens?.All;
         }
 
         partial void PreloadWebView() {
