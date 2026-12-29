@@ -38,7 +38,7 @@ namespace ReactViewControl {
         private readonly bool loadScriptsOncePerDocument;
         private readonly bool ensureViewPluginsAreDisposed;
 
-        public ReactViewRender(ResourceUrl defaultStyleSheet, Func<IViewModule[]> initializePlugins, bool preloadWebView, bool enableDebugMode, bool loadScriptsOncePerDocument = true, bool ensureViewPluginsAreDisposed = true) {
+        public ReactViewRender(ResourceUrl defaultStyleSheet, Func<IViewModule[]> initializePlugins, bool preloadWebView, bool enableDebugMode, bool loadScriptsOncePerDocument = true, bool ensureViewPluginsAreDisposed = true, bool disableWebSecurity = false) {
             this.loadScriptsOncePerDocument = loadScriptsOncePerDocument;
             this.ensureViewPluginsAreDisposed = ensureViewPluginsAreDisposed;
             UserCallingAssembly = GetUserCallingMethod().ReflectedType.Assembly;
@@ -46,7 +46,7 @@ namespace ReactViewControl {
             // must useSharedDomain for the local storage to be shared
             WebView = new ExtendedWebView(useSharedDomain: true) {
                 DisableBuiltinContextMenus = true,
-                IsSecurityDisabled = true,
+                IsSecurityDisabled = disableWebSecurity,
                 IgnoreMissingResources = false,
                 IsHistoryDisabled = true,
                 Focusable = true

@@ -34,6 +34,7 @@ The web view lives in the [WebView](https://github.com/OutSystems/WebView) repos
 
 ### Breaking changes
 
+- **Web security is no longer disabled by default**: the web views of the operating system have no equivalent of the CORS headers that the CefGlue based control added to the `http(s)` fonts, stylesheets and frames, so the only option is to turn the same origin policy off for the whole view. Views that load cross origin resources must opt in with `ReactViewFactory.DisableWebSecurity`.
 - **Linux is no longer supported**: creating a view throws `PlatformNotSupportedException`.
 - `ReactView.ExternalResourceRequested` is not raised on macOS.
 - `ReactView.TextDragging` is not raised on Windows, and `ReactView.FilesDragging` gets empty paths on Windows until the files are dropped.
