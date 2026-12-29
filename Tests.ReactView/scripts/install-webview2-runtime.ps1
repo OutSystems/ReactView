@@ -34,7 +34,13 @@ $runtimePath = Find-Runtime $runtimeFolder
 if ($runtimePath) {
     Write-Host "WebView2 runtime $RuntimeVersion ($architecture) found in $runtimePath"
 } else {
-    New-Item -ItemType Directory -Force -Path $runtimeFolder | Out-Null
+    # extracted to a sibling folder and moved into place only when complete, so an interrupted extraction (cancelled job, full disk)
+    # is never taken as an installed runtime by a later run
+    $partialFolder = "$runtimeFolder.partial"
+    foreach ($folder in @($runtimeFolder, $partialFolder)) {
+        if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+    }
+    New-Item -ItemType Directory -Force -Path $partialFolder | Out-Null
     $cab = Join-Path $env:TEMP "Microsoft.WebView2.FixedVersionRuntime.$RuntimeVersion.$architecture.cab"
 
     $attempt = 0
@@ -51,11 +57,12 @@ if ($runtimePath) {
     }
 
     Write-Host "Extracting it to $runtimeFolder..."
-    & expand.exe $cab "-F:*" $runtimeFolder | Out-Null
+    & expand.exe $cab "-F:*" $partialFolder | Out-Null
     if ($LASTEXITCODE -ne 0) {
         throw "Extracting $cab failed with exit code $LASTEXITCODE"
     }
     Remove-Item $cab -Force
+    Move-Item -Path $partialFolder -Destination $runtimeFolder
 
     $runtimePath = Find-Runtime $runtimeFolder
     if (-not $runtimePath) {
