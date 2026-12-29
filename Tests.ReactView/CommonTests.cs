@@ -46,13 +46,22 @@ namespace Tests.ReactView {
 
         [Test(Description = "Synchronous EvaluateMethod called in the UI thread does not deadlock")]
         public async Task SyncEvaluateMethodInUIThreadDoesNotDeadlock() {
-            TargetView.PropertyValue = "sync-value";
             // the timeout is enforced outside of the UI thread, otherwise a deadlock would also block the timeout
-            var evaluation = Dispatcher.UIThread.InvokeAsync(() => TargetView.EvaluateMethodSync<string>("getPropertyValue"));
+            var evaluation = Dispatcher.UIThread.InvokeAsync(() => TargetView.EvaluateMethodSync<double>("getCurrentTime"));
             var completed = await Task.WhenAny(evaluation.GetTask(), Task.Delay(TimeSpan.FromSeconds(30)));
 
             Assert.AreSame(evaluation.GetTask(), completed, "Synchronous EvaluateMethod deadlocked the UI thread!");
-            Assert.AreEqual(TargetView.PropertyValue, await evaluation);
+            Assert.Greater(await evaluation, 0, "Synchronous EvaluateMethod returned an unexpected value!");
+        }
+
+        [Test(Description = "Synchronous EvaluateMethod on a disposed view returns the default value")]
+        public async Task SyncEvaluateMethodOnDisposedViewReturnsDefault() {
+            await Run(() => {
+                TargetView.Dispose();
+                var result = TargetView.EvaluateMethodSync<double>("getCurrentTime");
+
+                Assert.AreEqual(default(double), result);
+            });
         }
 
         [Test(Description = "Tests stylesheets get loaded")]

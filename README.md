@@ -25,11 +25,19 @@ ReactView renders using the **native web view of the operating system** instead 
 |----|----------|----------|-----|
 | macOS | WKWebView | ✔️ | - |
 | Windows | WebView2 | ✔️ | ✔️ |
+| Linux | - | Not supported | - |
 
 ✔️ Supported and verified | - Not applicable
 
 Windows requires the Evergreen [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2) (preinstalled on Windows 11).
 The web view lives in the [WebView](https://github.com/OutSystems/WebView) repository (`WebViewControl-Avalonia` and `WebViewControl-WPF` packages, which share the same WebView2 backend), see its README and `docs/NativeWebView.md`.
+
+### Breaking changes
+
+- **Linux is no longer supported**: creating a view throws `PlatformNotSupportedException`.
+- `ReactView.ExternalResourceRequested` is not raised on macOS.
+- `ReactView.TextDragging` is not raised on Windows, and `ReactView.FilesDragging` gets empty paths on Windows until the files are dropped.
+- Synchronous `IExecutionEngine.EvaluateMethod` calls made from the UI thread process application events while waiting, so handlers can be re-entered. Prefer `EvaluateMethodAsync`.
 
 ## Running the tests
 
