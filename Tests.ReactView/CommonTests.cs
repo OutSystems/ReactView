@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using NUnit.Framework;
@@ -41,6 +42,17 @@ namespace Tests.ReactView {
 
                 Assert.IsTrue(eventCalled, "View was not disposed!");
             });
+        }
+
+        [Test(Description = "Synchronous EvaluateMethod called in the UI thread does not deadlock")]
+        public async Task SyncEvaluateMethodInUIThreadDoesNotDeadlock() {
+            TargetView.PropertyValue = "sync-value";
+            // the timeout is enforced outside of the UI thread, otherwise a deadlock would also block the timeout
+            var evaluation = Dispatcher.UIThread.InvokeAsync(() => TargetView.EvaluateMethodSync<string>("getPropertyValue"));
+            var completed = await Task.WhenAny(evaluation.GetTask(), Task.Delay(TimeSpan.FromSeconds(30)));
+
+            Assert.AreSame(evaluation.GetTask(), completed, "Synchronous EvaluateMethod deadlocked the UI thread!");
+            Assert.AreEqual(TargetView.PropertyValue, await evaluation);
         }
 
         [Test(Description = "Tests stylesheets get loaded")]

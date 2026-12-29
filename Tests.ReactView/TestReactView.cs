@@ -27,6 +27,10 @@ namespace Tests.ReactView {
             return ExecutionEngine.EvaluateMethodAsync<T>(this, functionName, args);
         }
 
+        public T EvaluateMethodSync<T>(string functionName, params object[] args) {
+            return ExecutionEngine.EvaluateMethod<T>(this, functionName, args);
+        }
+
         public void ExecuteMethod(string functionName, params object[] args) {
             ExecutionEngine.ExecuteMethod(this, functionName, args);
         }
@@ -80,6 +84,10 @@ namespace Tests.ReactView {
 
         public Task<T> EvaluateMethod<T>(string functionName, params object[] args) {
             return MainModule.EvaluateMethod<T>(functionName, args);
+        }
+
+        public T EvaluateMethodSync<T>(string functionName, params object[] args) {
+            return MainModule.EvaluateMethodSync<T>(functionName, args);
         }
 
         public void ExecuteMethod(string functionName, params object[] args) {
