@@ -30,7 +30,19 @@ namespace ReactViewControl {
             }
         }
 
-        public T EvaluateMethod<T>(IViewModule module, string methodCall, params object[] args) => EvaluateMethodAsync<T>(module, methodCall, args).Result;
+        // the results are delivered through the UI thread, so the wait must not block it (WaitForResult processes events while waiting)
+        public T EvaluateMethod<T>(IViewModule module, string methodCall, params object[] args) {
+            var task = EvaluateMethodAsync<T>(module, methodCall, args);
+            if (webView == null) {
+                return task.Result;
+            }
+            try {
+                return webView.WaitForResult(task);
+            } catch (ObjectDisposedException) {
+                // the view was disposed (before or during the wait): keep returning the default value
+                return default;
+            }
+        }
 
         public Task<T> EvaluateMethodAsync<T>(IViewModule module, string methodCall, params object[] args) {
             if (webView == null) {

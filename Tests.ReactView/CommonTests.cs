@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using NUnit.Framework;
@@ -40,6 +41,26 @@ namespace Tests.ReactView {
                 var eventCalled = await taskCompletionSource.Task;
 
                 Assert.IsTrue(eventCalled, "View was not disposed!");
+            });
+        }
+
+        [Test(Description = "Synchronous EvaluateMethod called in the UI thread does not deadlock")]
+        public async Task SyncEvaluateMethodInUIThreadDoesNotDeadlock() {
+            // the timeout is enforced outside of the UI thread, otherwise a deadlock would also block the timeout
+            var evaluation = Dispatcher.UIThread.InvokeAsync(() => TargetView.EvaluateMethodSync<double>("getCurrentTime"));
+            var completed = await Task.WhenAny(evaluation.GetTask(), Task.Delay(TimeSpan.FromSeconds(30)));
+
+            Assert.AreSame(evaluation.GetTask(), completed, "Synchronous EvaluateMethod deadlocked the UI thread!");
+            Assert.Greater(await evaluation, 0, "Synchronous EvaluateMethod returned an unexpected value!");
+        }
+
+        [Test(Description = "Synchronous EvaluateMethod on a disposed view returns the default value")]
+        public async Task SyncEvaluateMethodOnDisposedViewReturnsDefault() {
+            await Run(() => {
+                TargetView.Dispose();
+                var result = TargetView.EvaluateMethodSync<double>("getCurrentTime");
+
+                Assert.AreEqual(default(double), result);
             });
         }
 

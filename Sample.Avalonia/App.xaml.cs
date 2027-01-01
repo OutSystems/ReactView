@@ -9,7 +9,6 @@ namespace Sample.Avalonia {
 
         public override void Initialize() {
             AvaloniaXamlLoader.Load(this);
-            WebView.Settings.OsrEnabled = false;
         }
 
         public override void OnFrameworkInitializationCompleted() {

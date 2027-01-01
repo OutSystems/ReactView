@@ -19,7 +19,7 @@ namespace ReactViewControl {
 
         private static ReactViewRender CreateReactViewInstance(ReactViewFactory factory) {
             ReactViewRender InnerCreateView() {
-                var view = new ReactViewRender(factory.DefaultStyleSheet, () => factory.InitializePlugins(), factory.EnableViewPreload, factory.EnableDebugMode, factory.LoadScriptsOncePerDocument, factory.EnsureViewPluginsAreDisposed);
+                var view = new ReactViewRender(factory.DefaultStyleSheet, () => factory.InitializePlugins(), factory.EnableViewPreload, factory.EnableDebugMode, factory.LoadScriptsOncePerDocument, factory.EnsureViewPluginsAreDisposed, factory.DisableWebSecurity);
                 if (factory.ShowDeveloperTools) {
                     view.ShowDeveloperTools();
                 }
@@ -178,6 +178,7 @@ namespace ReactViewControl {
         /// <summary>
         /// Handle external resource requests.
         /// Call <see cref="ResourceHandler.BeginAsyncResponse"/> to handle the request in an async way.
+        /// Not raised on macOS.
         /// </summary>
         public event ResourceRequestedEventHandler ExternalResourceRequested {
             add { View.ExternalResourceRequested += value; }
@@ -186,6 +187,7 @@ namespace ReactViewControl {
 
         /// <summary>
         /// Handle drag of files. Use this event to get the full path of the files being dragged.
+        /// On Windows the paths are empty until the files are dropped.
         /// </summary>
         public event FilesDraggingEventHandler FilesDragging {
             add { View.FilesDragging += value; }
@@ -194,6 +196,7 @@ namespace ReactViewControl {
 
         /// <summary>
         /// Handle drag of text. Use this event to get the text content being dragged.
+        /// Not raised on Windows.
         /// </summary>
         public event TextDraggingEventHandler TextDragging {
             add { View.TextDragging += value; }

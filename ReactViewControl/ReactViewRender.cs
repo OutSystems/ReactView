@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using WebViewControl;
-using Xilium.CefGlue;
 
 namespace ReactViewControl {
 
@@ -39,7 +38,7 @@ namespace ReactViewControl {
         private readonly bool loadScriptsOncePerDocument;
         private readonly bool ensureViewPluginsAreDisposed;
 
-        public ReactViewRender(ResourceUrl defaultStyleSheet, Func<IViewModule[]> initializePlugins, bool preloadWebView, bool enableDebugMode, bool loadScriptsOncePerDocument = true, bool ensureViewPluginsAreDisposed = true) {
+        public ReactViewRender(ResourceUrl defaultStyleSheet, Func<IViewModule[]> initializePlugins, bool preloadWebView, bool enableDebugMode, bool loadScriptsOncePerDocument = true, bool ensureViewPluginsAreDisposed = true, bool disableWebSecurity = false) {
             this.loadScriptsOncePerDocument = loadScriptsOncePerDocument;
             this.ensureViewPluginsAreDisposed = ensureViewPluginsAreDisposed;
             UserCallingAssembly = GetUserCallingMethod().ReflectedType.Assembly;
@@ -47,7 +46,7 @@ namespace ReactViewControl {
             // must useSharedDomain for the local storage to be shared
             WebView = new ExtendedWebView(useSharedDomain: true) {
                 DisableBuiltinContextMenus = true,
-                IsSecurityDisabled = true,
+                IsSecurityDisabled = disableWebSecurity,
                 IgnoreMissingResources = false,
                 IsHistoryDisabled = true,
                 Focusable = true
@@ -69,7 +68,6 @@ namespace ReactViewControl {
             WebView.LoadFailed += OnWebViewLoadFailed;
             WebView.FilesDragging += fileNames => FilesDragging?.Invoke(fileNames);
             WebView.TextDragging += textContent => TextDragging?.Invoke(textContent);
-            WebView.KeyPressed += OnWebViewKeyPressed;
 
             ExtraInitialize();
 
@@ -467,15 +465,6 @@ namespace ReactViewControl {
             throw new Exception($"Failed to load view (error: {errorCode})");
         }
 
-        /// <summary>
-        /// Handles webview keypresses.
-        /// </summary>
-        /// <param name="keyEvent"></param>
-        /// <param name="handled"></param>
-        private void OnWebViewKeyPressed(CefKeyEvent keyEvent, out bool handled) {
-            handled = isInputDisabled;
-        }
-
         private CustomResourceRequestedEventHandler[] GetCustomResourceHandlers(FrameInfo frame) {
             var globalHandlers = CustomResourceRequested?.GetInvocationList().Cast<CustomResourceRequestedEventHandler>() ?? Enumerable.Empty<CustomResourceRequestedEventHandler>();
             var frameHandlers = frame.CustomResourceRequestedHandler?.GetInvocationList().Cast<CustomResourceRequestedEventHandler>() ?? Enumerable.Empty<CustomResourceRequestedEventHandler>();
@@ -584,6 +573,8 @@ namespace ReactViewControl {
                     return;
                 }
                 isInputDisabled = disable;
+                // the key events are discarded inside the page
+                WebView.IsKeyboardInputDisabled = disable;
                 var frame = GetOrCreateFrame(FrameInfo.MainViewFrameName);
                 if (frame.LoadStatus >= LoadStatus.ComponentLoading) {
                     if (disable) {

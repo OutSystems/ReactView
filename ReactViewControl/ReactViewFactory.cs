@@ -45,5 +45,13 @@ namespace ReactViewControl {
         /// behaviour, where only the host released them.
         /// </summary>
         public virtual bool EnsureViewPluginsAreDisposed => true;
+
+        /// <summary>
+        /// Turns off the same origin policy for the views of this factory: cross origin requests (fetch, XHR, fonts, stylesheets, frames)
+        /// work without CORS headers, and scripts of the view can read responses from other sites. Off by default,
+        /// enable it only for views that must load cross origin resources from sources that you trust.
+        /// Not applied to a view that was already preloaded.
+        /// </summary>
+        public virtual bool DisableWebSecurity => false;
     }
 }

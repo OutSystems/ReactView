@@ -19,7 +19,8 @@ namespace ReactViewControl {
             if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime) {
                 return lifetime.Windows.FirstOrDefault(w => w.Screens?.All.Count > 0)?.Screens.All.ToArray();
             }
-            return Host?.FindLogicalAncestorOfType<WindowBase>().Screens?.All;
+            // the view may not be attached to a window yet (preload), in that case there are no screens to size the browser from
+            return Host?.FindLogicalAncestorOfType<WindowBase>()?.Screens?.All;
         }
 
         partial void PreloadWebView() {
@@ -29,8 +30,8 @@ namespace ReactViewControl {
             var screens = GetScreens();
             if (screens?.Any() == true) {
                 // initialize browser with full screen size to avoid html measure issues on initial render
-                initialBrowserSizeWidth = (int) screens.Max(s => s.WorkingArea.Width * (ExtendedWebView.Settings.OsrEnabled ? 1 : s.PixelDensity));
-                initialBrowserSizeHeight = (int) screens.Max(s => s.WorkingArea.Height * (ExtendedWebView.Settings.OsrEnabled ? 1 : s.PixelDensity));
+                initialBrowserSizeWidth = (int) screens.Max(s => s.WorkingArea.Width * s.PixelDensity);
+                initialBrowserSizeHeight = (int) screens.Max(s => s.WorkingArea.Height * s.PixelDensity);
             }
 
             WebView.InitializeBrowser(initialBrowserSizeWidth, initialBrowserSizeHeight);
@@ -44,8 +45,8 @@ namespace ReactViewControl {
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
             base.OnPropertyChanged(change);
 
-            if (!ExtendedWebView.Settings.OsrEnabled && change.Property == IsEffectivelyEnabledProperty) {
-                 DisableInputInteractions(!IsEffectivelyEnabled);
+            if (change.Property == IsEffectivelyEnabledProperty) {
+                DisableInputInteractions(!IsEffectivelyEnabled);
             }
         }
 

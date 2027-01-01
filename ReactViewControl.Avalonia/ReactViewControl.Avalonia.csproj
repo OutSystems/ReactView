@@ -4,7 +4,7 @@
     <TargetFramework>$(TargetDotnetVersion)</TargetFramework>
     <RootNamespace>ReactViewControl</RootNamespace>
     <AssemblyTitle>ReactViewControl Avalonia</AssemblyTitle>
-    <Description>ReactViewControl for Avalonia powered by CefGlue</Description>
+    <Description>ReactViewControl for Avalonia powered by the native web view of the operating system</Description>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>ReactViewControl-Avalonia$(PackageSuffix)</PackageId>
     <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);CopyProjectReferencesToPackage</TargetsForTfmSpecificBuildOutput>
